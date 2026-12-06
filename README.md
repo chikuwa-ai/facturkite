@@ -28,7 +28,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Validate XRechnung / Factur-X / Peppol
-        uses: yg6ks7mjtv-commits/facturkite@v1
+        uses: chikuwa-ai/facturkite@v1
         with:
           file: invoices/invoice.xml
           profile: xrechnung
