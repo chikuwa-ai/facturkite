@@ -1,0 +1,60 @@
+name: "FacturKite EU E-Invoice Validator"
+description: "Validate EN 16931, XRechnung 3.0, ZUGFeRD, Factur-X, and Peppol BIS 3.0 invoices with SARIF 2.1.0 output."
+branding:
+  icon: "check-square"
+  color: "orange"
+inputs:
+  file:
+    description: "Path to XML or hybrid PDF invoice file to validate"
+    required: true
+  profile:
+    description: "Optional validation profile (xrechnung, xrechnung-ubl, xrechnung-cii, facturx, zugferd-en16931, peppol)"
+    required: false
+    default: ""
+  format:
+    description: "Output format: text, json, or sarif"
+    required: false
+    default: "text"
+  sarif-file:
+    description: "Optional output file path for saving report output"
+    required: false
+    default: ""
+  cli-version:
+    description: "npm package version of @cairnkithq/facturkite-cli"
+    required: false
+    default: "1.0.0"
+outputs:
+  report-file:
+    description: "Path to written report file when sarif-file is provided"
+    value: ${{ steps.validate.outputs.report_file }}
+runs:
+  using: "composite"
+  steps:
+    - name: Setup Node.js 20
+      uses: actions/setup-node@v4
+      with:
+        node-version: "20"
+    - id: validate
+      name: Run FacturKite CLI Validation
+      shell: bash
+      env:
+        INPUT_FILE: ${{ inputs.file }}
+        INPUT_PROFILE: ${{ inputs.profile }}
+        INPUT_FORMAT: ${{ inputs.format }}
+        INPUT_SARIF_FILE: ${{ inputs.sarif-file }}
+        INPUT_CLI_VERSION: ${{ inputs.cli-version }}
+      run: |
+        ARGS=("validate" "$INPUT_FILE" "--format" "$INPUT_FORMAT")
+        if [ -n "$INPUT_PROFILE" ]; then
+          ARGS+=("--profile" "$INPUT_PROFILE")
+        fi
+        if [ -n "$INPUT_SARIF_FILE" ]; then
+          set +e
+          npx --yes "@cairnkithq/facturkite-cli@$INPUT_CLI_VERSION" "${ARGS[@]}" > "$INPUT_SARIF_FILE"
+          CODE=$?
+          set -e
+          echo "report_file=$INPUT_SARIF_FILE" >> "$GITHUB_OUTPUT"
+          exit $CODE
+        else
+          npx --yes "@cairnkithq/facturkite-cli@$INPUT_CLI_VERSION" "${ARGS[@]}"
+        fi

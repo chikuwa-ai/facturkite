@@ -1,0 +1,26 @@
+name: FacturKite E-Invoice CI Example
+
+on:
+  workflow_dispatch:
+
+jobs:
+  validate-e-invoice:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate Invoice with FacturKite
+        id: facturkite
+        uses: yg6ks7mjtv-commits/facturkite@v1
+        with:
+          file: invoices/sample-xrechnung.xml
+          profile: xrechnung
+          format: sarif
+          sarif-file: facturkite.sarif
+      - name: Upload SARIF to GitHub Code Scanning
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: ${{ steps.facturkite.outputs.report-file }}
