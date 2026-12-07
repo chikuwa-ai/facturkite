@@ -46,6 +46,20 @@ jobs:
 | `sarif-file` | No | `` | Optional path to write SARIF or JSON report output |
 | `cli-version` | No | `1.0.0` | npm version of `@cairnkithq/facturkite-cli` |
 
+## Data Handling & Data Paths
+
+FacturKite processes invoice data through three distinct paths depending on the tool you run:
+
+1. **Offline npm CLI & GitHub Action (Strictly Local):** `@cairnkithq/facturkite-cli` validates XML and hybrid Factur-X / ZUGFeRD PDF invoices strictly locally on your device or CI runner with no external upload.
+2. **Web XML Validator (Stateless Server-Side):** Submitting an XML invoice in the web workbench POSTs the XML payload to `/api/validate` for stateless server-side validation; validated XML files are not stored in a database.
+3. **Optional AI PDF/CSV Conversion (Gemini API):** Using the optional AI PDF or CSV conversion workflow sends your invoice data to the Gemini API for structured field extraction and e-invoice conversion.
+
+## Scope & Limitations
+
+- **Deterministic validation scope:** Checks EN 16931, German XRechnung 3.0, ZUGFeRD 2.3–2.5, French Factur-X (SIREN + 4 mandatory disclosures), and Peppol BIS Billing 3.0 structural and business rules.
+- **AI extraction review required:** Optional AI PDF/CSV conversion is probabilistic; always verify extracted fields and integer-cent totals in the discrepancy review before issuing production e-invoices.
+- **Not legal or tax advice:** FacturKite is a technical validation and conversion tool. Confirm country-specific e-invoicing mandates, Peppol Access Point routing, and tax authority filing requirements with your advisor.
+
 ## Plans & Hosted Web Workbench
 
 - **Free ($0)**: Unlimited deterministic XML/hybrid-PDF validation, A4 preview, CLI, and 3 AI PDF/CSV conversions.
@@ -54,7 +68,6 @@ jobs:
 
 Secure checkout & 14-day money-back guarantee handled by Freemius, Inc. (Official Merchant of Record). CairnKit never sees or stores your payment card details.
 
-## Support & Disclaimer
+## Support
 
-- Support: support@cairnkithq.com
-- FacturKite performs deterministic invoice rule and data checks. This is not legal or tax advice.
+- Support: `support@cairnkithq.com`
